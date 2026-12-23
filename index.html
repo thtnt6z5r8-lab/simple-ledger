@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#176b4a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="简账">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>简账 · Simple Ledger</title>
+<style>
+:root{--green:#176b4a;--green2:#23865e;--bg:#f4f6f4;--card:#fff;--ink:#18231e;--muted:#78837d;--line:#e8ece9;--red:#d85b50;--shadow:0 8px 28px rgba(26,57,42,.06)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit}button{cursor:pointer}
+.top{padding:calc(18px + env(safe-area-inset-top)) 20px 18px;background:linear-gradient(140deg,#145b40,#24835d);color:#fff;border-radius:0 0 26px 26px}
+.topline{display:flex;align-items:center;justify-content:space-between}.brand{font-size:21px;font-weight:750;letter-spacing:.3px}.sub{font-size:12px;color:#d6e9df;margin-top:3px}
+.pill{border:1px solid #ffffff55;border-radius:30px;padding:7px 11px;background:#ffffff12;color:white;font-size:12px}
+.balance-label{font-size:13px;color:#d9eee3;margin-top:23px}.balance{font-size:30px;font-weight:750;letter-spacing:-.6px;margin-top:5px}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}.sum{background:#ffffff17;border:1px solid #ffffff24;border-radius:15px;padding:12px}.sum small{display:block;color:#d9eee3;font-size:12px}.sum strong{display:block;font-size:17px;margin-top:7px;overflow-wrap:anywhere}
+main{padding:18px 16px;max-width:650px;margin:auto}.section-head{display:flex;align-items:center;justify-content:space-between;margin:6px 2px 12px}.section-head h2{font-size:17px;margin:0}.muted{font-size:12px;color:var(--muted)}
+.card{background:var(--card);border-radius:18px;padding:15px;box-shadow:var(--shadow);margin-bottom:14px}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px}.quick button{border:0;border-radius:14px;padding:14px;color:white;font-weight:650;font-size:15px}.expense{background:#273d32}.income{background:#23865e}
+.filters{display:flex;gap:8px;overflow:auto;padding:1px 0 10px}.filters button{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:22px;padding:7px 12px;color:#56625b;font-size:12px}.filters button.active{background:#e5f1ea;color:var(--green);border-color:#c9e2d3}
+.item{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.ico{width:40px;height:40px;border-radius:13px;background:#edf4ef;display:grid;place-items:center;font-size:18px}.details{flex:1;min-width:0}.details b{font-size:14px}.details small{display:block;color:var(--muted);font-size:11px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.amount{font-size:14px;font-weight:700;white-space:nowrap}.amount.in{color:var(--green)}.empty{text-align:center;padding:28px 10px;color:var(--muted);font-size:13px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:10px 24px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;z-index:4}.nav button{border:0;background:none;color:#87918b;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px}.nav button span{font-size:20px}.nav button.active{color:var(--green);font-weight:700}
+.view{display:none}.view.active{display:block}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.statrow{padding:12px 0;border-bottom:1px solid var(--line)}.bar{height:7px;background:#edf1ee;border-radius:9px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:#26835c;border-radius:9px}
+.fab{position:fixed;right:20px;bottom:calc(78px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;background:var(--green);color:#fff;border:0;font-size:28px;box-shadow:0 8px 20px #176b4a55;z-index:3}
+.modal{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;z-index:10}.modal.show{display:flex}.sheet{background:var(--bg);width:100%;border-radius:24px 24px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}.sheet h2{margin:0 0 15px;font-size:19px}.field{margin:12px 0}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}.field input,.field select{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:13px;color:var(--ink);outline:none}.typepick{display:grid;grid-template-columns:1fr 1fr;gap:8px}.typepick button{padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}.typepick button.selected{background:#e4f1e9;border-color:#acd2bb;color:var(--green);font-weight:700}.actions{display:flex;gap:10px;margin-top:18px}.actions button{flex:1;padding:13px;border-radius:13px;border:0}.cancel{background:#e8ece9;color:#4d5952}.save{background:var(--green);color:white;font-weight:700}
+.toolbtn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 13px;text-align:left;width:100%;margin:5px 0;color:var(--ink)}
+.note{font-size:11px;line-height:1.6;color:var(--muted);margin:12px 2px}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="topline"><div><div class="brand">简账 <span style="font-size:12px;font-weight:500;opacity:.8">Simple Ledger</span></div><div class="sub">清晰记录每一笔收支</div></div><button class="pill" id="monthLabel">本月 ▾</button></div>
+ <div class="balance-label">本月结余 · 按币种分别计算</div><div id="balances" class="balance">暂无记录</div>
+ <div class="summary"><div class="sum"><small>本月收入</small><strong id="incomeSummary">—</strong></div><div class="sum"><small>本月支出</small><strong id="expenseSummary">—</strong></div></div>
+</header>
+<main>
+ <section id="homeView" class="view active">
+  <div class="section-head"><h2>快速记账</h2><span class="muted">几秒完成记录</span></div>
+  <div class="card quick"><button class="expense" onclick="openForm('expense')">− 记一笔支出</button><button class="income" onclick="openForm('income')">＋ 记一笔收入</button></div>
+  <div class="section-head"><h2>最近记录</h2><span class="muted" id="countLabel"></span></div>
+  <div class="filters" id="currencyFilters"></div>
+  <div class="card" id="transactionList"></div>
+ </section>
+ <section id="statsView" class="view">
+  <div class="section-head"><h2>本月统计</h2><span class="muted">支出分类</span></div>
+  <div class="card" id="statsContent"></div>
+ </section>
+ <section id="settingsView" class="view">
+  <div class="section-head"><h2>数据与设置</h2></div>
+  <div class="card">
+   <button class="toolbtn" onclick="exportData()">⇩ 导出备份（JSON）</button>
+   <button class="toolbtn" onclick="exportCSV()">▤ 导出账单（CSV）</button>
+   <button class="toolbtn" onclick="document.getElementById('importFile').click()">⇧ 从备份恢复</button>
+   <input id="importFile" type="file" accept=".json,application/json" hidden onchange="importData(event)">
+   <p class="note">数据默认保存在当前 iPhone 浏览器的本地存储中，不会自动上传云端。请定期导出备份；清除 Safari 网站数据或更换设备前，请先备份。</p>
+  </div>
+  <div class="card">
+   <div class="row"><b>支持币种</b><span class="muted">多币种独立统计</span></div>
+   <p class="note">CNY 人民币 · USD 美元 · EUR 欧元 · JPY 日元 · SGD 新加坡元 · HKD 港币 · GBP 英镑 · AUD 澳元 · CAD 加元 · CHF 瑞郎</p>
+  </div>
+  <div class="card"><b>关于简账</b><p class="note">第一版个人记账工具。不同币种不直接相加，不自动换汇，避免汇总失真。</p></div>
+ </section>
+</main>
+<button class="fab" onclick="openForm('expense')" aria-label="新增记录">＋</button>
+<nav class="nav">
+ <button class="active" data-view="homeView"><span>⌂</span>账本</button>
+ <button data-view="statsView"><span>◔</span>统计</button>
+ <button data-view="settingsView"><span>⚙</span>设置</button>
+</nav>
+<div class="modal" id="modal">
+ <div class="sheet">
+  <div class="row"><h2>记一笔</h2><button class="pill" style="background:#e7ece8;color:#44544a;border:0" onclick="closeForm()">关闭</button></div>
+  <div class="typepick"><button id="typeExpense" class="selected" onclick="setKind('expense')">支出</button><button id="typeIncome" onclick="setKind('income')">收入</button></div>
+  <div class="field"><label>金额</label><input id="amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="输入金额"></div>
+  <div class="field"><label>币种</label><select id="currency"></select></div>
+  <div class="field"><label>分类</label><select id="category"></select></div>
+  <div class="field"><label>日期</label><input id="date" type="date"></div>
+  <div class="field"><label>备注（选填）</label><input id="note" maxlength="80" placeholder="例如：午餐、地铁、工资"></div>
+  <div class="actions"><button class="cancel" onclick="closeForm()">取消</button><button class="save" onclick="saveEntry()">保存记录</button></div>
+ </div>
+</div>
+<script>
+const KEY='simple-ledger-v1';
+const currencies=['CNY','USD','EUR','JPY','SGD','HKD','GBP','AUD','CAD','CHF'];
+const cats={expense:['餐饮','交通','购物','住房','通讯','娱乐','医疗','旅行','其他'],income:['工资','奖金','投资','兼职','报销','其他']};
+let entries=JSON.parse(localStorage.getItem(KEY)||'[]'), kind='expense', filter='全部';
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n||0).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const monthKey=d=>{let x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')};
+const currentMonth=monthKey(new Date());
+function monthEntries(){return entries.filter(x=>monthKey(x.date)===currentMonth)}
+function sum(items,k,c){return items.filter(x=>x.kind===k&&(!c||x.currency===c)).reduce((a,x)=>a+Number(x.amount),0)}
+function money(n,c){return c+' '+fmt(n)}
+function persist(){localStorage.setItem(KEY,JSON.stringify(entries));render()}
+function render(){
+ const m=monthEntries(), cs=[...new Set(m.map(x=>x.currency))].sort();
+ $('balances').innerHTML=cs.length?cs.map(c=>`<div style="font-size:17px;margin:4px 0">${c}　${money(sum(m,'income',c)-sum(m,'expense',c),c).replace(c+' ','')}</div>`).join(''):'暂无记录';
+ $('incomeSummary').innerHTML=cs.length?cs.map(c=>`<div style="font-size:13px;margin:3px 0">${money(sum(m,'income',c),c)}</div>`).join(''):'—';
+ $('expenseSummary').innerHTML=cs.length?cs.map(c=>`<div style="font-size:13px;margin:3px 0">${money(sum(m,'expense',c),c)}</div>`).join(''):'—';
+ $('currencyFilters').innerHTML=['全部',...new Set(entries.map(x=>x.currency))].map(c=>`<button class="${filter===c?'active':''}" onclick="setFilter('${c}')">${c}</button>`).join('');
+ let shown=entries.filter(x=>filter==='全部'||x.currency===filter).sort((a,b)=>b.date.localeCompare(a.date)||b.created-b.created);
+ $('countLabel').textContent=shown.length+' 笔';
+ $('transactionList').innerHTML=shown.length?shown.slice(0,100).map(x=>`<div class="item"><div class="ico">${x.kind==='income'?'↙':'↗'}</div><div class="details"><b>${esc(x.category)}</b><small>${esc(x.date)} · ${esc(x.note||x.currency)}</small></div><div class="amount ${x.kind==='income'?'in':''}">${x.kind==='income'?'+':'−'}${money(x.amount,x.currency)}</div><button aria-label="删除" onclick="removeEntry('${x.id}')" style="border:0;background:none;color:#a2aaa5;padding:5px">×</button></div>`).join(''):'<div class="empty">还没有记录<br>点击上方按钮，记下第一笔收支</div>';
+ renderStats(m,cs);
+}
+function renderStats(m,cs){
+ if(!m.length){$('statsContent').innerHTML='<div class="empty">本月暂无数据</div>';return}
+ $('statsContent').innerHTML=cs.map(c=>{
+  let ex=m.filter(x=>x.currency===c&&x.kind==='expense'), total=ex.reduce((a,x)=>a+x.amount,0);
+  let groups={};ex.forEach(x=>groups[x.category]=(groups[x.category]||0)+x.amount);
+  return `<div style="margin-bottom:18px"><b>${c}</b><div class="row" style="margin:8px 0"><span class="muted">本月支出</span><b>${money(total,c)}</b></div>${Object.entries(groups).sort((a,b)=>b[1]-a[1]).map(([name,v])=>`<div class="statrow"><div class="row"><span>${esc(name)}</span><span>${money(v,c)} · ${total?Math.round(v/total*100):0}%</span></div><div class="bar"><i style="width:${total?v/total*100:0}%"></i></div></div>`).join('')||'<p class="note">暂无支出</p>'}</div>`
+ }).join('');
+}
+function setFilter(c){filter=c;render()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function openForm(k){setKind(k);$('amount').value='';$('note').value='';$('date').value=new Date().toISOString().slice(0,10);$('currency').value='CNY';$('modal').classList.add('show')}
+function closeForm(){$('modal').classList.remove('show')}
+function setKind(k){kind=k;$('typeExpense').classList.toggle('selected',k==='expense');$('typeIncome').classList.toggle('selected',k==='income');$('category').innerHTML=cats[k].map(c=>`<option>${c}</option>`).join('')}
+function saveEntry(){
+ let amount=Number($('amount').value);if(!Number.isFinite(amount)||amount<=0){alert('请输入大于 0 的金额');return}
+ entries.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),amount,currency:$('currency').value,kind,category:$('category').value,date:$('date').value,note:$('note').value.trim(),created:Date.now()});
+ persist();closeForm();
+}
+function removeEntry(id){if(confirm('确定删除这笔记录吗？')){entries=entries.filter(x=>x.id!==id);persist()}}
+function exportData(){download('simple-ledger-backup.json',JSON.stringify({version:1,exportedAt:new Date().toISOString(),entries},null,2),'application/json')}
+function exportCSV(){let rows=[['日期','类型','金额','币种','分类','备注'],...entries.map(x=>[x.date,x.kind==='income'?'收入':'支出',x.amount,x.currency,x.category,x.note])];let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');download('simple-ledger.csv',csv,'text/csv;charset=utf-8')}
+function download(name,data,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result),a=Array.isArray(d)?d:d.entries;if(!Array.isArray(a))throw 0;if(confirm('恢复备份会替换当前账本，建议先导出现有备份。继续吗？')){entries=a;persist();alert('恢复成功')}}catch(_){alert('文件格式不正确，无法恢复')}e.target.value=''};r.readAsText(f)}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$(b.dataset.view).classList.add('active');$('monthLabel').textContent=b.dataset.view==='statsView'?'本月统计':'本月 ▾'}));
+$('currency').innerHTML=currencies.map(c=>`<option>${c}</option>`).join('');
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body></html>
